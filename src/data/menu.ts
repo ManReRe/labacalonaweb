@@ -1,10 +1,9 @@
 import { allergenOrder, type AllergenCode } from './allergens';
 
 // Transcribed from the client's printed menu, "Carta La Bacalona 2026
-// definitiva" (PDF in Menu/). Names, prices, portions, allergens and the
+// ES" (PDF in Menu/). Names, prices, portions, allergens and the
 // V / SG / ◆ marks are copied as printed, except where a comment below notes
-// a correction the client gave us. "Jamón ibérico al corte" is in the PDF but no
-// longer served (owner, 2026-12-16): don't add it back from there.
+// a correction the client gave us.
 //
 // Still false: the printed list had errors and the kitchen has not signed off
 // the whole of it yet. Flipping it switches the disclaimer on /menu and
@@ -150,6 +149,13 @@ export const menuSections: MenuSection[] = [
         allergens: nums(1, 3, 7),
         recommended: true,
       },
+      {
+        name: 'Tacos de bacalao frito',
+        description: { es: 'Sobre mayonesa ligera de naranja.', en: 'Fried cod bites on a light orange mayonnaise.' },
+        prices: single('13 €'),
+        allergens: nums(1, 3, 4),
+        recommended: true,
+      },
     ],
   },
   {
@@ -196,7 +202,7 @@ export const menuSections: MenuSection[] = [
           es: 'Queso viejo, ahumado, al pimentón y curado en manteca de cerdo.',
           en: 'Aged, smoked, paprika-rubbed, and pork-lard-cured cheese.',
         },
-        prices: single('14,50 €'),
+        prices: single('15 €'),
         allergens: nums(7, 8),
         dietary: ['glutenFree'], // Not vegetarian, see Quesos.
       },
@@ -282,8 +288,8 @@ export const menuSections: MenuSection[] = [
     ],
   },
   {
-    id: 'plancha',
-    title: { es: 'De la plancha', en: 'From the grill' },
+    id: 'carnes',
+    title: { es: 'Carnes', en: 'Meats' },
     subtitle: { es: 'Carnes ibéricas de la dehesa extremeña', en: 'Iberian meats from the Extremadura dehesa' },
     dishes: [
       {
@@ -293,9 +299,9 @@ export const menuSections: MenuSection[] = [
         allergens: nums(1),
       },
       {
-        name: 'Solomillo ibérico al whisky o al mojo picón',
-        description: { es: 'Con patatas fritas.', en: 'Iberian tenderloin in whisky sauce or spicy mojo, with fries.' },
-        prices: single('11,50 €'),
+        name: 'Solomillo ibérico al whisky',
+        description: { es: 'Con patatas fritas.', en: 'Iberian tenderloin in whisky sauce, with fries.' },
+        prices: single('12 €'),
         allergens: nums(1),
       },
       {
@@ -391,7 +397,7 @@ export const menuSections: MenuSection[] = [
           es: 'Relleno de rabo de toro guisado, con bechamel, queso gratinado y una reducción de su guiso.',
           en: 'Filled with stewed oxtail, with béchamel, gratinated cheese, and a reduction of its own stew.',
         },
-        prices: single('14,50 €'),
+        prices: single('15 €'),
         allergens: nums(1, 3, 7, 12),
       },
       {
@@ -409,7 +415,7 @@ export const menuSections: MenuSection[] = [
           es: 'Ternera, crema de queso curado y panceta embuchada de bellota. Para compartir, 1 kg aprox.',
           en: 'Breaded beef filled with cured cheese cream and acorn-fed cured pork belly. To share, approx. 1 kg.',
         },
-        prices: single('27,50 €'),
+        prices: single('26,50 €'),
         allergens: nums(1, 3, 7),
       },
       {
