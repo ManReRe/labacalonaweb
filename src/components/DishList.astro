@@ -1,8 +1,8 @@
 ---
 import type { MenuSection } from '../data/menu';
-import AllergenTags from './AllergenTags.astro';
+import DishDetails from './DishDetails.astro';
 import DiamondIcon from './DiamondIcon.astro';
-import { t, type Locale } from '../data/i18n';
+import type { Locale } from '../data/i18n';
 
 interface Props {
   locale: Locale;
@@ -10,7 +10,6 @@ interface Props {
 }
 
 const { locale, sections } = Astro.props;
-const strings = t(locale);
 ---
 
 <div class="space-y-16">
@@ -28,21 +27,25 @@ const strings = t(locale);
       <ul class="mt-6 divide-y divide-ink/10">
         {section.dishes.map((dish) => {
           const singlePrice = dish.prices.length === 1 && !dish.prices[0].label;
-          const marks = [
-            ...(dish.recommended ? [strings.dish.recommended] : []),
-            ...(dish.dietary ?? []).map((d) => strings.dish[d]),
-          ];
           return (
             <li class="py-4">
               {singlePrice ? (
-                <div class="flex items-baseline gap-1">
-                  <p class="font-semibold text-ink">{dish.name}</p>
-                  <span aria-hidden="true" class="price-leader"></span>
-                  <span class="font-semibold text-ink">{dish.prices[0].price}</span>
-                </div>
+                <>
+                  <div class="flex items-baseline gap-1">
+                    <p class="font-semibold text-ink">{dish.name}</p>
+                    <span aria-hidden="true" class="price-leader"></span>
+                    <span class="font-semibold text-ink">{dish.prices[0].price}</span>
+                  </div>
+                  <DishDetails locale={locale} dish={dish} />
+                </>
               ) : (
+                // Details live in the same column as the name, so a tall price
+                // stack can't push them away from it (same layout as WineList).
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-                  <p class="font-semibold text-ink sm:max-w-xl">{dish.name}</p>
+                  <div class="sm:max-w-xl">
+                    <p class="font-semibold text-ink">{dish.name}</p>
+                    <DishDetails locale={locale} dish={dish} />
+                  </div>
                   <div class="flex shrink-0 gap-4 text-right sm:flex-col sm:items-end sm:gap-0.5">
                     {dish.prices.map((p) => (
                       <p class="whitespace-nowrap text-ink">
@@ -53,9 +56,6 @@ const strings = t(locale);
                   </div>
                 </div>
               )}
-              {dish.description && <p class="mt-1 text-sm text-ink-soft sm:max-w-xl">{dish.description[locale]}</p>}
-              {marks.length > 0 && <p class="mt-1 text-sm font-medium text-olive-dark">{marks.join(' · ')}</p>}
-              <AllergenTags locale={locale} codes={dish.allergens} />
             </li>
           );
         })}

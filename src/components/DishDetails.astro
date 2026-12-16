@@ -1,0 +1,23 @@
+---
+// Everything under a dish's name. The marks line always comes first, directly
+// below the name (client request), then the description and allergens.
+import type { Dish } from '../data/menu';
+import AllergenTags from './AllergenTags.astro';
+import { t, type Locale } from '../data/i18n';
+
+interface Props {
+  locale: Locale;
+  dish: Dish;
+}
+
+const { locale, dish } = Astro.props;
+const strings = t(locale);
+const marks = [
+  ...(dish.recommended ? [strings.dish.recommended] : []),
+  ...(dish.dietary ?? []).map((d) => strings.dish[d]),
+];
+---
+
+{marks.length > 0 && <p class="mt-1 text-sm font-medium text-olive-dark">{marks.join(' · ')}</p>}
+{dish.description && <p class="mt-1 text-sm text-ink-soft sm:max-w-xl">{dish.description[locale]}</p>}
+<AllergenTags locale={locale} codes={dish.allergens} />
