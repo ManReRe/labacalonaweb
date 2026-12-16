@@ -3,7 +3,8 @@ import { allergenOrder, type AllergenCode } from './allergens';
 // Transcribed from the client's printed menu, "Carta La Bacalona 2026
 // definitiva" (PDF in Menu/). Names, prices, portions, allergens and the
 // V / SG / ◆ marks are copied as printed, except where a comment below notes
-// a correction the client gave us.
+// a correction the client gave us. "Jamón ibérico al corte" is in the PDF but no
+// longer served (owner, 2026-12-16): don't add it back from there.
 //
 // Still false: the printed list had errors and the kitchen has not signed off
 // the whole of it yet. Flipping it switches the disclaimer on /menu and
@@ -156,16 +157,6 @@ export const menuSections: MenuSection[] = [
     title: { es: 'Abacería extremeña', en: 'From our Extremadura grocer' },
     subtitle: { es: 'Chacinas de bellota y quesos de Extremadura', en: 'Acorn-fed cured meats and cheeses from Extremadura' },
     dishes: [
-      {
-        name: 'Jamón ibérico al corte',
-        description: { es: 'Media 60 g, entera 120 g.', en: 'Hand-carved Iberian ham. Half 60 g, full 120 g.' },
-        prices: [
-          { label: { es: 'Media', en: 'Half' }, price: '12 €' },
-          { label: { es: 'Entera', en: 'Full' }, price: '19 €' },
-        ],
-        allergens: [],
-        dietary: ['glutenFree'],
-      },
       {
         name: 'Panceta, salchichón o chorizo',
         description: { es: 'Tapa 35 g, ración 120 g.', en: 'Cured pork belly, salchichón, or chorizo. Tapa 35 g, full plate 120 g.' },
