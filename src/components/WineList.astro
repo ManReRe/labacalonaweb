@@ -32,6 +32,7 @@ const strings = t(locale);
               {wine.grape && <p class="mt-0.5 text-sm text-ink-soft">{wine.grape[locale]}</p>}
               {wine.origin && <p class="text-sm text-ink-soft">{wine.origin[locale]}</p>}
               {wine.aging && <p class="text-sm italic text-ink-soft">{wine.aging[locale]}</p>}
+              {wine.notes && <p class="text-sm italic text-ink-soft">{wine.notes[locale]}</p>}
               <AllergenTags locale={locale} codes={wine.allergens} />
             </div>
             <div class="flex shrink-0 gap-4 text-right sm:flex-col sm:items-end sm:gap-0.5">

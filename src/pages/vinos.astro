@@ -4,7 +4,7 @@ import WineList from '../components/WineList.astro';
 import AllergenLegend from '../components/AllergenLegend.astro';
 import PageHero from '../components/PageHero.astro';
 import ReservationCta from '../components/ReservationCta.astro';
-import { wineSections } from '../data/wines';
+import { wineNotes, wineSections } from '../data/wines';
 import { routes } from '../data/i18n';
 import { withBase } from '../utils/paths';
 
@@ -27,6 +27,8 @@ const locale = 'es' as const;
 
   <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
     <WineList locale={locale} sections={wineSections} />
+
+    <p class="mt-10 text-sm text-ink-soft">{wineNotes[locale]}</p>
 
     <AllergenLegend locale={locale} />
 

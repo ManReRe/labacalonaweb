@@ -264,7 +264,7 @@ Every page below exists in Spanish (root path) and English (`/en/` prefix) — s
      - Vinos blancos, tintos, rosados, espumosos, etc.
    - Each wine:
      - Name, denomination, origin, grape (if available), price, allergen tags (declare sulfitos when present).
-   - **Important:** Remove the **“tinto de la casa”** from the wine list (it is no longer served).
+   - The house red (**“Rioja de la Casa”**) is back on the list since the 2026 menu (client-confirmed 2026-12-16). It was removed before that; don't remove it again.
    - If there are other drinks (cervezas, vermuts, cócteles), you may include them in separate sections.
 
 5. **Reservations page (`/reservas`)**
@@ -435,5 +435,5 @@ When the user interacts with you (Claude, GPT, etc.) using this `Claude.md`, you
   - CoverManager reservations.
   - Menu, wine list, and photos from local paths.
   - Spanish (root) + English (`/en/`), manual switcher only — no client-side auto-redirect (it misled Googlebot into indexing the English homepage for Spanish searches).
-  - “Tinto de la casa” must be removed.
+  - “Rioja de la Casa” stays on the wine list (back since 2026-12-16).
 - You must always aim for a **TOP-level website**, better than generic provider pages, both visually and technically.
