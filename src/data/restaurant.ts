@@ -1,5 +1,6 @@
 // Central source of truth for restaurant identity (NAP, hours, links).
 // Update here once and every page/JSON-LD block stays in sync.
+import googleRating from './google-rating.json';
 import openingHours from './opening-hours.json';
 
 export const restaurant = {
@@ -57,14 +58,9 @@ export const restaurant = {
   mapEmbedSrc:
     'https://maps.google.com/maps?q=C.%20Amador%20de%20los%20R%C3%ADos%2038%2C%2041003%20Sevilla&output=embed',
   mapLink: 'https://maps.app.goo.gl/Z5rtY84MpPB6qqTJ6',
-  // Fallback/first-paint value (also feeds JSON-LD aggregateRating, which
-  // doesn't need to be literally live). GoogleRatingBadge.astro refreshes the
-  // on-page number from the Places API client-side when configured — see
-  // .env.example — but keep this reasonably current by hand as a backstop.
-  googleRating: {
-    value: 4.5,
-    count: 623,
-  },
+  // Homepage badge and JSON-LD aggregateRating. Overwritten daily from the
+  // Google listing by scripts/sync-opening-hours.mjs — don't edit by hand.
+  googleRating,
   // Hours vary by day of week — Google Business Profile is always the
   // source of truth for these (client's explicit call, 2026-08-30), so this
   // is kept in its own JSON file that the scheduled sync workflow (see

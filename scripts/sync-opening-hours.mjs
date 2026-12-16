@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Pulls the current opening hours from the Google Business Profile listing
-// (via the Places API New) and, if they differ from what's checked into
-// src/data/opening-hours.json, overwrites that file. Run on a schedule by
+// Pulls the current opening hours, rating and review count from the Google
+// Business Profile listing (via the Places API New) and overwrites
+// src/data/opening-hours.json and src/data/google-rating.json if they differ.
+// Any API failure must fail the run: it used to exit 0, which hid problems. Run on a schedule by
 // .github/workflows/sync-opening-hours.yml — never called from the site
 // itself (server-side only, uses a key that must NOT carry the PUBLIC_
 // prefix so it never ships to the browser).
@@ -16,7 +17,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const DATA_PATH = fileURLToPath(new URL('../src/data/opening-hours.json', import.meta.url));
+const HOURS_PATH = fileURLToPath(new URL('../src/data/opening-hours.json', import.meta.url));
+const RATING_PATH = fileURLToPath(new URL('../src/data/google-rating.json', import.meta.url));
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const WEEK_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const DAY_LABEL = {
@@ -89,37 +91,9 @@ function buildDisplay(groups, locale) {
     .join('\n');
 }
 
-async function main() {
-  const apiKey = process.env.GOOGLE_PLACES_SERVER_API_KEY;
-  const placeId = process.env.PUBLIC_GOOGLE_PLACE_ID;
-
-  if (!apiKey || !placeId) {
-    console.log('GOOGLE_PLACES_SERVER_API_KEY or PUBLIC_GOOGLE_PLACE_ID not set — skipping sync.');
-    setOutput('changed', 'false');
-    return;
-  }
-
-  const res = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, {
-    headers: {
-      'X-Goog-Api-Key': apiKey,
-      'X-Goog-FieldMask': 'regularOpeningHours',
-    },
-  });
-
-  if (!res.ok) {
-    console.error(`Places API request failed: ${res.status} ${await res.text()}`);
-    setOutput('changed', 'false');
-    return;
-  }
-
-  const data = await res.json();
-  const periods = data.regularOpeningHours?.periods;
-
-  if (!Array.isArray(periods) || periods.length === 0) {
-    console.log('No regularOpeningHours.periods in the API response — skipping sync.');
-    setOutput('changed', 'false');
-    return;
-  }
+// Returns null if the listing has no usable hours.
+function parseHours(data) {
+  const periods = data.regularOpeningHours?.periods ?? [];
 
   // One entry per day the place opens: { Monday: { opens: '12:00', closes: '00:00' }, ... }.
   const byDay = new Map();
@@ -131,11 +105,7 @@ async function main() {
     });
   }
 
-  if (byDay.size === 0) {
-    console.log('regularOpeningHours.periods had no usable open/close pairs — skipping sync.');
-    setOutput('changed', 'false');
-    return;
-  }
+  if (byDay.size === 0) return null;
 
   // Group consecutive-or-not days that share identical hours, in week order.
   const groups = [];
@@ -153,29 +123,67 @@ async function main() {
     group.days.push(day);
   }
 
-  const next = {
+  return {
     groups,
     display: {
       es: buildDisplay(groups, 'es'),
       en: buildDisplay(groups, 'en'),
     },
   };
+}
 
-  const current = JSON.parse(readFileSync(DATA_PATH, 'utf-8'));
+// Returns null if the listing has no usable rating.
+function parseRating(data) {
+  const { rating: value, userRatingCount: count } = data;
+  if (typeof value !== 'number' || typeof count !== 'number') return null;
+  return { value, count };
+}
 
-  if (JSON.stringify(current) === JSON.stringify(next)) {
-    console.log('Opening hours unchanged.');
-    setOutput('changed', 'false');
-    return;
+// Returns true if the file had to be rewritten.
+function updateJson(path, next) {
+  const current = JSON.parse(readFileSync(path, 'utf-8'));
+  if (JSON.stringify(current) === JSON.stringify(next)) return false;
+  writeFileSync(path, `${JSON.stringify(next, null, 2)}\n`);
+  console.log(`Updated ${path}:`, JSON.stringify(next));
+  return true;
+}
+
+async function main() {
+  const apiKey = process.env.GOOGLE_PLACES_SERVER_API_KEY;
+  const placeId = process.env.PUBLIC_GOOGLE_PLACE_ID;
+  if (!apiKey || !placeId) {
+    throw new Error('GOOGLE_PLACES_SERVER_API_KEY or PUBLIC_GOOGLE_PLACE_ID is not set');
   }
 
-  writeFileSync(DATA_PATH, `${JSON.stringify(next, null, 2)}\n`);
-  console.log('Opening hours updated:', JSON.stringify(next, null, 2));
-  setOutput('changed', 'true');
+  const res = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, {
+    headers: {
+      'X-Goog-Api-Key': apiKey,
+      'X-Goog-FieldMask': 'regularOpeningHours,rating,userRatingCount',
+    },
+  });
+  if (!res.ok) {
+    const body = (await res.text()).replace(/\s+/g, ' ');
+    throw new Error(`Places API request failed: ${res.status} ${body}`);
+  }
+
+  const data = await res.json();
+  const hours = parseHours(data);
+  const rating = parseRating(data);
+
+  // Each file updates independently; a missing half keeps its last known value
+  // and the workflow's final step turns the run red.
+  const hoursChanged = hours !== null && updateJson(HOURS_PATH, hours);
+  const ratingChanged = rating !== null && updateJson(RATING_PATH, rating);
+  if (!hoursChanged && !ratingChanged) console.log('Nothing to update.');
+
+  if (!hours) console.log('::error::The listing returned no usable opening hours');
+  if (!rating) console.log('::error::The listing returned no usable rating');
+  setOutput('changed', String(hoursChanged || ratingChanged));
+  setOutput('incomplete', String(!hours || !rating));
 }
 
 main().catch((err) => {
-  console.error(err);
-  setOutput('changed', 'false');
+  // "::error::" makes the reason visible as an annotation on the run page.
+  console.log(`::error::${err.message}`);
   process.exit(1);
 });

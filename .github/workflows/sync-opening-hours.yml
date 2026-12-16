@@ -1,4 +1,4 @@
-name: Sync opening hours from Google Business Profile
+name: Sync opening hours and rating from Google Business Profile
 
 on:
   schedule:
@@ -33,31 +33,28 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Writes src/data/opening-hours.json in place if the Google Business
-      # Profile listing's hours differ from what's checked in, and exposes
-      # that as the `changed` output. Everything below only runs if it did.
-      - name: Fetch latest hours from Google Business Profile
+      # Rewrites src/data/opening-hours.json and/or google-rating.json if the
+      # Google Business Profile listing differs from what's checked in, and
+      # exposes that as `changed`. The commit/deploy steps only run if it did.
+      - name: Fetch latest hours and rating from Google Business Profile
         id: sync
         run: node scripts/sync-opening-hours.mjs
         env:
           GOOGLE_PLACES_SERVER_API_KEY: ${{ secrets.GOOGLE_PLACES_SERVER_API_KEY }}
           PUBLIC_GOOGLE_PLACE_ID: ${{ secrets.PUBLIC_GOOGLE_PLACE_ID }}
 
-      - name: Commit updated hours
+      - name: Commit updated data
         if: steps.sync.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/opening-hours.json
-          git commit -m "Sync opening hours from Google Business Profile"
+          git add src/data/opening-hours.json src/data/google-rating.json
+          git commit -m "Sync data from Google Business Profile"
           git push
 
       - name: Build
         if: steps.sync.outputs.changed == 'true'
         run: npm run build
-        env:
-          PUBLIC_GOOGLE_PLACES_API_KEY: ${{ secrets.PUBLIC_GOOGLE_PLACES_API_KEY }}
-          PUBLIC_GOOGLE_PLACE_ID: ${{ secrets.PUBLIC_GOOGLE_PLACE_ID }}
 
       - name: Setup Pages
         if: steps.sync.outputs.changed == 'true'
@@ -73,3 +70,7 @@ jobs:
         if: steps.sync.outputs.changed == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Fail if the listing came back incomplete
+        if: steps.sync.outputs.incomplete == 'true'
+        run: exit 1

@@ -78,37 +78,35 @@ inline in `src/layouts/Layout.astro`, loaded on every page; nothing to configure
 
 ## Environment variables
 
-Copy `.env.example` to `.env` for local development. All variables are optional —
-the site works fully without them.
+The site builds without any. The two below are only used by the Google Business Profile
+sync and live as repository secrets (**Settings → Secrets and variables → Actions**).
 
 | Variable | Purpose |
 | --- | --- |
-| `PUBLIC_GOOGLE_PLACES_API_KEY` | Google Places API (New) key, restricted by HTTP referrer, used client-side to refresh the homepage Google rating badge live. |
-| `PUBLIC_GOOGLE_PLACE_ID` | Place ID for La Bacalona, used by the same badge. |
+| `GOOGLE_PLACES_SERVER_API_KEY` | Google Places API (New) key used by the daily sync. |
+| `PUBLIC_GOOGLE_PLACE_ID` | Place ID for La Bacalona (not secret; the prefix is historical). |
 
-Without these two set, the homepage falls back to the static rating in
-`src/data/restaurant.ts`. For production, set both as repository secrets
-(**Settings → Secrets and variables → Actions**) — the deploy workflow passes them
-through at build time.
+## Opening hours and rating sync
 
-## Opening hours sync
+`.github/workflows/sync-opening-hours.yml` runs daily (and on manual dispatch), reads the
+hours, rating and review count from the Google Business Profile listing via the Places API,
+and overwrites `src/data/opening-hours.json` and `src/data/google-rating.json` — then
+rebuilds and redeploys — if anything changed. The listing is always the source of truth,
+including when it reports different hours on different days of the week:
+`scripts/sync-opening-hours.mjs` groups days that share identical hours together, and that
+grouping feeds both the displayed text and an array of `OpeningHoursSpecification` entries
+in the JSON-LD (`Layout.astro`). The rating feeds the homepage badge and the JSON-LD
+`aggregateRating`.
 
-`.github/workflows/sync-opening-hours.yml` runs daily (and on manual dispatch), reads
-the current hours from the Google Business Profile listing via the Places API, and
-overwrites `src/data/opening-hours.json` — then rebuilds and redeploys — if they've
-changed. The listing is always the source of truth, including when it reports
-different hours on different days of the week: `scripts/sync-opening-hours.mjs` groups
-days that share identical hours together, and that grouping feeds both the displayed
-text and an array of `OpeningHoursSpecification` entries in the JSON-LD (`Layout.astro`)
-— one per group, rather than assuming a single set of hours for the whole week.
+Any API error fails the run, with Google's message as an annotation on the run page.
 
-It needs a repository secret of its own, **`GOOGLE_PLACES_SERVER_API_KEY`** — deliberately
-separate from `PUBLIC_GOOGLE_PLACES_API_KEY` above, because that one is restricted by
-HTTP referrer (safe to ship to the browser) and a server-to-server call from a GitHub
-Actions runner has no real referrer to present. Create a second key in Google Cloud
-Console restricted only by API (Places API (New)) — no referrer or IP restriction, since
-Actions runner IPs aren't stable — and never give it the `PUBLIC_` prefix, or Astro would
-bundle it into client-side JS.
+The rating used to be refreshed in the visitor's browser with a second, referrer-restricted
+key. Google started answering 403 and the badge silently stayed on a stale fallback (found
+2026-12-16), so that request and its `PUBLIC_GOOGLE_PLACES_API_KEY` were removed.
+
+`GOOGLE_PLACES_SERVER_API_KEY` must be restricted only by API (Places API (New)): no
+referrer or IP restriction, since a GitHub Actions runner has no referrer and no stable IP.
+Never give it the `PUBLIC_` prefix, or Astro could bundle it into client-side JS.
 
 ## Content structure
 
