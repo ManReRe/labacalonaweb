@@ -70,6 +70,11 @@ export const ui = {
       disclaimerVerified: 'Si tienes alguna alergia o intolerancia, consúltanos. Estaremos encantados de ayudarte.',
       contains: 'Contiene',
     },
+    dish: {
+      recommended: 'Recomendación de la casa',
+      vegetarian: 'Vegetariano',
+      glutenFree: 'Sin gluten en su receta',
+    },
     wine: {
       glass: 'Copa',
       bottle: 'Botella',
@@ -119,6 +124,11 @@ export const ui = {
         'The allergens listed are indicative. If you have any allergy or intolerance, always check with our staff before ordering.',
       disclaimerVerified: "If you have any allergy or intolerance, just ask us — we're happy to help.",
       contains: 'Contains',
+    },
+    dish: {
+      recommended: 'House recommendation',
+      vegetarian: 'Vegetarian',
+      glutenFree: 'No gluten in the recipe',
     },
     wine: {
       glass: 'Glass',

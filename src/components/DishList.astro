@@ -2,7 +2,7 @@
 import type { MenuSection } from '../data/menu';
 import AllergenTags from './AllergenTags.astro';
 import DiamondIcon from './DiamondIcon.astro';
-import type { Locale } from '../data/i18n';
+import { t, type Locale } from '../data/i18n';
 
 interface Props {
   locale: Locale;
@@ -10,6 +10,7 @@ interface Props {
 }
 
 const { locale, sections } = Astro.props;
+const strings = t(locale);
 ---
 
 <div class="space-y-16">
@@ -27,6 +28,10 @@ const { locale, sections } = Astro.props;
       <ul class="mt-6 divide-y divide-ink/10">
         {section.dishes.map((dish) => {
           const singlePrice = dish.prices.length === 1 && !dish.prices[0].label;
+          const marks = [
+            ...(dish.recommended ? [strings.dish.recommended] : []),
+            ...(dish.dietary ?? []).map((d) => strings.dish[d]),
+          ];
           return (
             <li class="py-4">
               {singlePrice ? (
@@ -49,6 +54,7 @@ const { locale, sections } = Astro.props;
                 </div>
               )}
               {dish.description && <p class="mt-1 text-sm text-ink-soft sm:max-w-xl">{dish.description[locale]}</p>}
+              {marks.length > 0 && <p class="mt-1 text-sm font-medium text-olive-dark">{marks.join(' · ')}</p>}
               <AllergenTags locale={locale} codes={dish.allergens} />
             </li>
           );
